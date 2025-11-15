@@ -1,0 +1,70 @@
+services:
+    nicotine-plus:
+        image: ghcr.io/fletchto99/nicotine-plus-docker:20250531-4b64e46
+        container_name: nicotine-plus
+        deploy:
+            resources:
+                limits:
+                    cpus: '2'
+                    memory: 2048M
+                reservations:
+                    cpus: '0.5'
+                    memory: 1024M
+        environment:
+            - PUID=1000
+            - PGID=1000
+            - TZ=Etc/UTC
+            - PASSWORD=password
+            - LISTENING_PORT=23337
+        volumes:
+            - /data/nicotine/config:/config/.config/nicotine/
+            - /data/nicotine/downloads:/config/.local/share/nicotine/downloads
+            - /data/nicotine/incomplete:/config/.local/share/nicotine/incomplete
+            - /data/nicotine/received:/config/.local/share/nicotine/received
+            - /data/nicotine/logs:/config/.local/share/nicotine/logs
+            - /data/nicotine/plugins:/config/.local/share/nicotine/plugins
+        restart: unless-stopped
+        network_mode: service:vpn
+        depends_on:
+            - vpn
+    vpn:
+        image: ghcr.io/hotio/base:alpinevpn@sha256:257c5cc47b59e661b09a046c7fcdd27a978ce83c8615c47995a955adeed96336
+        container_name: vpn
+        deploy:
+            resources:
+                limits:
+                    cpus: '0.30'
+                    memory: 30M
+                reservations:
+                    cpus: '0.15'
+                    memory: 15M
+        volumes:
+            - /data/nicotine/cfg:/config
+        ports:
+            - 6080:6080
+            - 23337:23337
+        restart: unless-stopped
+        environment:
+            - PUID=1000
+            - PGID=1000
+            - UMASK=002
+            - TZ=Etc/UTC
+            - VPN_ENABLED=true
+            - VPN_CONF=wg0
+            - VPN_PROVIDER=generic
+            - VPN_LAN_NETWORK=192.168.1.0/24
+            - VPN_LAN_LEAK_ENABLED=false
+            - VPN_EXPOSE_PORTS_ON_LAN=6080/tcp
+            - VPN_AUTO_PORT_FORWARD=false
+            - VPN_AUTO_PORT_FORWARD_TO_PORTS=
+            - VPN_FIREWALL_TYPE=auto
+            - VPN_HEALTHCHECK_ENABLED=false
+            - VPN_NAMESERVERS=
+            - PRIVOXY_ENABLED=false
+            - UNBOUND_ENABLED=false
+            - UNBOUND_NAMESERVERS
+        cap_add:
+            - NET_ADMIN
+        sysctls:
+            - net.ipv4.conf.all.src_valid_mark=1
+            - net.ipv6.conf.all.disable_ipv6=1
