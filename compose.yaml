@@ -17,6 +17,7 @@ services:
             - PASSWORD=password
             - LISTENING_PORT=23337
         volumes:
+            - /home/atomyo/media/bighdd/music:/data
             - /data/nicotine/config:/config/.config/nicotine/
             - /data/nicotine/downloads:/config/.local/share/nicotine/downloads
             - /data/nicotine/incomplete:/config/.local/share/nicotine/incomplete
